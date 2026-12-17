@@ -781,7 +781,7 @@
     {
       "src": "server/internal/modules/voice/fakehub_test.go",
       "dst": "internal/voice/fakehub_test.go",
-      "why": "The fake hub sends agent.changed to the plugins' links as nwverse/persona#17894's hub does (a state change, with ended when the conversation leaves working; a turn's end; a card raised or answered; never a line), instead of serving /api/v1/ws. Serves GET /api/v1/style/resolve (style.read), GET /api/v1/kb/topics (kb.read), GET /api/v1/todos (todos.read) and GET /api/v1/assistant/calls/{id} (for outbound call tests), and reads headerVoiceOriginDevice. No .../live, .../artifacts, /channels, files or live-calls routes, nor the socket's backlog (lastExchanges): any other route is answered 403 and noted (otherRoutes), as a scoped token's would be; a Persona node's probe of a new local port (GET /, User-Agent persona-ports) is not noted."
+      "why": "The fake hub sends agent.changed to the plugins' links as nwverse/persona#17894's hub does (a state change, with ended when the conversation leaves working; a turn's end; a card raised or answered; never a line), instead of serving /api/v1/ws. Serves GET /api/v1/style/resolve (style.read), GET /api/v1/kb/topics (kb.read), GET /api/v1/todos (todos.read) and GET /api/v1/assistant/calls/{id} (assistant.ask), and reads headerVoiceOriginDevice. No .../live, .../artifacts, /channels, files or live-calls routes, nor the socket's backlog (lastExchanges): any other route is answered 403 and noted (otherRoutes), as a scoped token's would be; a Persona node's probe of a new local port (GET /, User-Agent persona-ports) is not noted."
     },
     {
       "src": "server/internal/modules/voice/hub.go",

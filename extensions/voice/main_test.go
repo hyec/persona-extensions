@@ -131,9 +131,9 @@ func TestConfigWithinBuiltinSchema(t *testing.T) {
 // (TestVoiceRoutesNeedOnlyTheVoiceScopes in the hub) and style.read for the tone card a call speaks with (tone.go, GET
 // /api/v1/style/resolve), never hub_api; outbound access to the addresses the owner writes in url, tts_url,
 // avatar_url and avatar_room_url (http and ws allowed too); the agent.changed event in place of the apps' socket.
-// engines.persona is the first build with the style.read scope (nwverse/persona#28422, merged at 2026-12-10T12:04:13Z,
-// after the three host changes S1 #17859, M3 #17856 and S1b #17894): a hub refuses a manifest naming a scope it does
-// not know. Build numbers are UTC YYYYMMDDHHMM build times.
+// engines.persona requires a hub build carrying X-Persona-Voice-Origin-Device (nwverse/persona#32309) and the
+// assistant.ask route scopes for GET /api/v1/assistant/followups and GET /api/v1/assistant/calls/{id}
+// (nwverse/persona#34478). Build numbers are UTC YYYYMMDDHHMM build times.
 func TestManifestMatchesBuiltinContract(t *testing.T) {
 	var m struct {
 		ID      string `json:"id"`
@@ -169,8 +169,8 @@ func TestManifestMatchesBuiltinContract(t *testing.T) {
 		t.Fatalf("id %q version %q protocol %d", m.ID, m.Version, m.Engines.Protocol)
 	}
 	build, ok := strings.CutPrefix(m.Engines.Persona, ">=")
-	if n, err := strconv.ParseInt(build, 10, 64); !ok || err != nil || n < 202612101205 {
-		t.Errorf("engines.persona %q: the first build with style.read is 202612101205", m.Engines.Persona)
+	if n, err := strconv.ParseInt(build, 10, 64); !ok || err != nil || n < 202612171400 {
+		t.Errorf("engines.persona %q: must be >= 202612171400 (origin device header and assistant.ask voice routes)", m.Engines.Persona)
 	}
 	if !m.Runtime.HTTP || m.Runtime.RPC == "none" || len(m.Runtime.Command) != 4 || !slices.Equal(m.Activation, []string{"on_startup"}) {
 		t.Errorf("runtime %+v, activation %v: the protocol (events need it) and the API on the hub's socket", m.Runtime, m.Activation)
