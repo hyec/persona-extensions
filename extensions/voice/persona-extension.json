@@ -6,7 +6,7 @@
   "publisher": "nwverse",
   "icon": "assets/icon.png",
   "description": "在 App 里和 Persona 实时语音对话，语音来自 GPT-Live 兼容的实时服务。填服务地址和 Key 后打开。",
-  "engines": {"extension_protocol": 1, "persona": ">=202612171400"},
+  "engines": {"extension_protocol": 1, "persona": ">=202612101205"},
   "runtime": {"http": true, "command": {
     "linux-amd64": "bin/voice-linux-amd64",
     "linux-arm64": "bin/voice-linux-arm64",

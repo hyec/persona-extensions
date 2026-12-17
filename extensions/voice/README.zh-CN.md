@@ -2,11 +2,11 @@
 
 [English](README.md) · [扩展开发](../../docs/development.md) · [安装](../../docs/installation.md)
 
-在 App 里和 Persona 实时语音对话（可选实时数字人），并在 hub 上做会议转写，语音来自**你自己的 GPT-Live 兼容实时服务**（或 OpenAI 兼容的 STT + 对话模型 + TTS 级联流水线）。这是 hub 原内置 `voice` 扩展（`personad voice`，hub 的 `server/internal/modules/voice`）的官方扩展包：ID、贡献点、密钥和设置都与内置相同，程序用官方 Go SDK 构建。需要 hub 构建号 `202612171400` 或更新（`engines.persona`）：这样的 hub 会把已用表单配置的内置 `voice` 原地交给本包，给本包它所依赖的具名 hub 权限和 `agent.changed` 事件（nwverse/persona#17859、#17856、#17894、#28422），核验 `X-Persona-Voice-Origin-Device`（nwverse/persona#32309），并在 `assistant.ask` 下开放 `GET /api/v1/assistant/followups` 与 `GET /api/v1/assistant/calls/{id}`（nwverse/persona#34478）。
+在 App 里和 Persona 实时语音对话（可选实时数字人），并在 hub 上做会议转写，语音来自**你自己的 GPT-Live 兼容实时服务**（或 OpenAI 兼容的 STT + 对话模型 + TTS 级联流水线）。这是 hub 原内置 `voice` 扩展（`personad voice`，hub 的 `server/internal/modules/voice`）的官方扩展包：ID、贡献点、密钥和设置都与内置相同，程序用官方 Go SDK 构建。需要 hub 构建号 `202612101205` 或更新（`engines.persona`）：这样的 hub 会把已用表单配置的内置 `voice` 原地交给本包，给本包它所依赖的具名 hub 权限和 `agent.changed` 事件（nwverse/persona#17859、#17856、#17894），并认识 `style.read` 权限（nwverse/persona#28422）。
 
 1.2.14 就是 nwverse/persona 为本包记录的版本（`port.json` 的 `source` 处的 `server/internal/modules/voice/official_package.json`）：hub 自带的语音代码比已装的包新时，会用内置代替这个包运行，直到包跟上（docs/assistant/voice.md「The official package and this module」）。
 
-**内置正代替旧包运行的 hub 会收到 1.2.14 升级。**让 hub 留在内置的那道检查（设了存档电脑、hub.json 的上游、配额网关、火山引擎语音或 DeepSeek 语音的上游：见下面第 4、5 条）只管从内置交给本包这一步。已经装了旧版语音包、由内置代替它运行的 hub，收到的 1.2.14 是一次普通的升级，没有这道检查：从 1.1.7 或更早版本升级要主人同意，因为 1.2.14 新增了 `todos.read` 和 `config:stt_url:http` 权限（见下面「权限」）。升级后就改由本包自己的程序运行，本包缺的都会缺：不再写通话存档；网关、火山引擎、DeepSeek 语音和 hub.json 的上游都没了（用它们的通话或会议机器人没有上游可用，除非改在设置表单里配置）；通话不再出现在主人各设备的「正在进行的通话」里；专题里的对话不能通话；私密卡不播报，也不能用语音代答。想留在内置：不要确认升级；或者，包是从内置接手的，就在扩展页面上回滚到内置（「回滚」，那里的目标就是内置）：内置不会自己升级，再换回本包要主人在交接时同意，那时这道检查照样生效。已经升级了的，「回滚」回到上一个包版本，由内置再代替它运行；回滚到不认识新设置（如 `stt_*`、`tts_format`、`tts_send_language`、`avatar_listen*` 或 `avatar_*`）的旧版本前先清空对应设置，以免停在「需要设置」。
+**内置正代替旧包运行的 hub 会收到 1.2.14 升级。**让 hub 留在内置的那道检查（设了存档电脑、hub.json 的上游、配额网关、火山引擎语音或 DeepSeek 语音的上游：见下面第 4、5 条）只管从内置交给本包这一步。已经装了旧版语音包、由内置代替它运行的 hub，收到的 1.2.14 是一次普通的升级，没有这道检查：从 1.1.7 或更早版本升级要主人同意，因为 1.2.14 新增了 `todos.read` 和 `config:stt_url:http` 权限（见下面「权限」）。升级后就改由本包自己的程序运行，本包缺的都会缺：不再写通话存档；网关、火山引擎、DeepSeek 语音和 hub.json 的上游都没了（用它们的通话或会议机器人没有上游可用，除非改在设置表单里配置）；通话不再出现在主人各设备的「正在进行的通话」里；专题里的对话不能通话；私密卡不播报，也不能用语音代答；没有扩展权限的接口（见第 12 条）会安全拒放。想留在内置：不要确认升级；或者，包是从内置接手的，就在扩展页面上回滚到内置（「回滚」，那里的目标就是内置）：内置不会自己升级，再换回本包要主人在交接时同意，那时这道检查照样生效。已经升级了的，「回滚」回到上一个包版本，由内置再代替它运行；回滚到不认识新设置（如 `stt_*`、`tts_format`、`tts_send_language`、`avatar_listen*` 或 `avatar_*`）的旧版本前先清空对应设置，以免停在「需要设置」。
 
 | 扩展点 | 贡献 | 行为 |
 | --- | --- | --- |
@@ -35,7 +35,7 @@
 | `agents.read` | 绑定的对话、它的记录、卡片和分诊开关；`agent.changed` 事件 |
 | `agents.control` | 发出交代的任务、回答卡片、停止 |
 | `machines.read` | 电脑的名字和是否在线 |
-| `assistant.ask` | 主对话（在哪台电脑、新开一个、主人时区）、日程跟进列表（`GET /api/v1/assistant/followups`）和外呼校验（`GET /api/v1/assistant/calls/{id}`） |
+| `assistant.ask` | 主对话（在哪台电脑、新开一个、主人时区） |
 | `style.read` | 通话用的语气卡和助手的名字（`GET /api/v1/style/resolve`，只读） |
 | `todos.read` | 通话快照里的未完成待办和 `voice_todo_list`（`GET /api/v1/todos`） |
 
@@ -58,6 +58,7 @@
 9. 非免密服务没有 Key 时：由于清单中 `key` 已改为可选（以支持本地免密与级联流水线），扩展会正常启动并在发起通话时返回 `no_upstream`，与内置行为一致。
 10. 通话不会出现在主人各设备的「正在进行的通话」里（助手的 live-calls 登记，nwverse/persona#21362）：没有扩展权限能访问它，所以别的设备既看不到这通电话，也挂不断它。
 11. **会议里共享的资料只来自会议机器人。**连续会议通话只从会议机器人在通话上发来的内容（`meeting_context`）知道会议里共享的文档、链接和图片。内置还会在通话开始时、每次新开上游会话时从 hub 读取（`GET /api/v1/recordings/{id}/artifacts`）；没有扩展权限能访问这个接口，所以本包不去读。
+12. **日程跟进与外呼校验在带修复路由的 hub 就绪前会在扩展令牌上失败。**`voice_schedule_list`（`GET /api/v1/assistant/followups`）和外呼 `mode: "call"` 校验（`GET /api/v1/assistant/calls/{id}`）需要带有 nwverse/persona#34478（路由作用域与受限扩展视图）的 hub；在未包含该改动的 hub 上，具名扩展令牌会收到 403，因此 `voice_schedule_list` 会报告失败，外呼模式会安全拒放（`call_invalid`）。
 
 ## 移植保真
 
